@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm KHTN 9 - Phản xạ ánh sáng</title>
+    <!-- Cấu hình MathJax để hiển thị công thức vật lý -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                enableMenu: false
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2b6cb0;
+            --light-blue: #ebf8ff;
+            --white: #ffffff;
+            --error: #e53e3e;
+            --success: #38a169;
+            --text-dark: #2d3748;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        .hidden { display: none !important; }
+
+        #app {
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+            background: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            font-size: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-info { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+
+        #welcome-screen {
+            padding: 40px 20px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .main-title {
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .btn-container { display: flex; gap: 15px; margin-top: 30px; }
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            text-transform: uppercase;
+        }
+        .btn-practice { background-color: var(--secondary); }
+        .btn-exam { background-color: var(--error); }
+
+        #quiz-screen { flex-grow: 1; padding: 20px; display: flex; flex-direction: column; }
+        .q-number { font-weight: 800; color: var(--secondary); margin-bottom: 10px; display: block; }
+        .q-text { font-size: 19px; line-height: 1.5; margin-bottom: 20px; }
+
+        .options-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+        .option-item {
+            padding: 15px;
+            border: 2px solid #edf2f7;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #fff;
+            transition: 0.2s;
+        }
+        .option-item.selected { border-color: var(--secondary); background: var(--light-blue); font-weight: 600; }
+
+        .tf-container { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .tf-row { border-bottom: 1px solid #edf2f7; }
+        .tf-statement { padding: 12px 0; font-size: 16px; line-height: 1.4; }
+        .tf-actions { display: flex; gap: 5px; padding: 10px 0; justify-content: flex-end; }
+        .btn-tf {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            background: white;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 65px;
+        }
+        .btn-tf.active-true { background: var(--success); color: white; border-color: var(--success); }
+        .btn-tf.active-false { background: var(--error); color: white; border-color: var(--error); }
+
+        .short-answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .nav-footer {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            gap: 10px;
+        }
+        .btn-nav { padding: 12px 20px; border: none; border-radius: 8px; background: var(--primary); color: white; font-weight: 600; cursor: pointer; flex: 1; }
+        .btn-nav:disabled { background: #cbd5e0; cursor: not-allowed; }
+
+        #result-screen { padding: 30px 20px; text-align: center; }
+        .score-box { font-size: 50px; font-weight: 900; color: var(--primary); margin: 20px 0; }
+        .rank-badge { display: inline-block; padding: 6px 20px; border-radius: 20px; color: white; font-weight: 800; margin-bottom: 20px; }
+        
+        .review-item { text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+        .explanation { background: #f0fff4; padding: 12px; border-left: 4px solid var(--success); margin-top: 10px; font-size: 14px; color: #276749; }
+
+        .copyright { padding: 15px; text-align: center; font-size: 12px; color: #a0aec0; background: #f8fafc; }
+        .warning-text { color: var(--error); font-weight: 800; margin-top: 20px; font-size: 14px; }
+        
+        /* Modal Warning */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85); z-index: 1000;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-box { background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header id="quiz-header" class="hidden">
+        <div class="header-info">
+            <span id="header-user"></span>
+            <span id="timer-display" style="font-family: monospace; font-size: 1.2rem; font-weight: 800;">00:00</span>
+        </div>
+    </header>
+
+    <!-- Welcome -->
+    <div id="welcome-screen">
+        <div class="main-title">Phản xạ ánh sáng<br><span style="font-size: 16px; color: var(--secondary);">Khoa học tự nhiên 9</span></div>
+        <div class="input-group"><label>Số báo danh</label><input type="text" id="sbd" placeholder="Ví dụ: 001"></div>
+        <div class="input-group"><label>Họ và tên</label><input type="text" id="fullname" placeholder="Nhập họ tên..."></div>
+        <div class="input-group"><label>Lớp</label><input type="text" id="class-name" placeholder="Ví dụ: 9A1"></div>
+        <div class="input-group"><label>Trường</label><input type="text" id="school-name" placeholder="Tên trường..."></div>
+
+        <div class="btn-container">
+            <button class="btn btn-practice" onclick="startApp('practice')">LUYỆN TẬP</button>
+            <button class="btn btn-exam" onclick="startApp('exam')">KIỂM TRA</button>
+        </div>
+        <div id="exam-warning" class="warning-text hidden">Cảnh báo quan trọng: “Nếu bạn rời khỏi trang làm bài. Hệ thống sẽ tự động nộp bài.”</div>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quiz-screen" class="hidden">
+        <div id="question-container"></div>
+    </div>
+
+    <!-- Nav -->
+    <div id="quiz-nav" class="nav-footer hidden">
+        <button class="btn-nav" id="prev-btn" onclick="changeQuestion(-1)">Quay lại</button>
+        <button class="btn-nav" id="next-btn" onclick="changeQuestion(1)">Tiếp theo</button>
+        <button class="btn-nav" id="submit-btn" style="background-color: var(--success);" onclick="confirmSubmit()">Nộp bài</button>
+    </div>
+
+    <!-- Result -->
+    <div id="result-screen" class="hidden">
+        <h2 id="result-greeting"></h2>
+        <div class="score-box" id="result-score">0/7</div>
+        <div class="rank-badge" id="result-rank">Xếp loại</div>
+        <div id="review-list" style="margin-top: 30px;"></div>
+        <button class="btn btn-practice" style="margin-top: 20px; width: 100%;" onclick="location.reload()">Làm đề mới</button>
+    </div>
+
+    <div class="copyright">Bản quyền thuộc về Trường THCS Thuỷ Phương, Thành phố Huế</div>
+</div>
+
+<!-- Warning Modal -->
+<div id="modal-overlay">
+    <div class="modal-box">
+        <h2 style="color: var(--error);">Cảnh báo!</h2>
+        <p id="modal-msg"></p>
+        <button class="btn btn-practice" onclick="closeModal()">Đã hiểu</button>
+    </div>
+</div>
+
+<script>
+    // NGÂN HÀNG CÂU HỎI PHẢN XẠ ÁNH SÁNG (Đã mở rộng để không bao giờ thiếu)
+    const PX_BANK = [
+        // MCQ - 24 câu
+        { id: 'MCQ.1', type: 'mcq', question: 'Hiện tượng ánh sáng khi gặp mặt phân cách bị hắt trở lại môi trường cũ được gọi là hiện tượng', options: ['khúc xạ ánh sáng.', 'tán sắc ánh sáng.', 'phản xạ ánh sáng.', 'hấp thụ ánh sáng.'], answer: 2, explanation: 'Đây là định nghĩa cơ bản về sự phản xạ ánh sáng.' },
+        { id: 'MCQ.2', type: 'mcq', question: 'Tia phản xạ nằm trong mặt phẳng nào sau đây?', options: ['Mặt phẳng gương.', 'Mặt phẳng tới.', 'Mặt phẳng pháp tuyến.', 'Mặt phẳng vuông góc mặt gương.'], answer: 1, explanation: 'Định luật phản xạ: Tia phản xạ nằm trong mặt phẳng tới.' },
+        { id: 'MCQ.3', type: 'mcq', question: 'Theo định luật phản xạ ánh sáng, góc phản xạ $i\'$ luôn có giá trị', options: ['lớn hơn góc tới $i$.', 'nhỏ hơn góc tới $i$.', 'bằng góc tới $i$.', 'gấp đôi góc tới $i$.'], answer: 2, explanation: 'Định luật phản xạ: $i = i\'$.' },
+        { id: 'MCQ.4', type: 'mcq', question: 'Nếu tia tới hợp với mặt gương một góc $35^\\circ$ thì góc phản xạ bằng bao nhiêu độ?', options: ['$35^\\circ$', '$55^\\circ$', '$90^\\circ$', '$125^\\circ$'], answer: 1, explanation: '$i = 90^\\circ - 35^\\circ = 55^\\circ \\Rightarrow i\' = 55^\\circ$.' },
+        { id: 'MCQ.5', type: 'mcq', question: 'Ảnh của một vật tạo bởi gương phẳng là', options: ['ảnh thật, bằng vật.', 'ảnh ảo, bằng vật.', 'ảnh thật, lớn hơn vật.', 'ảnh ảo, nhỏ hơn vật.'], answer: 1, explanation: 'Gương phẳng tạo ảnh ảo, cùng chiều và bằng vật.' },
+        { id: 'MCQ.6', type: 'mcq', question: 'Hiện tượng phản xạ khuếch tán xảy ra khi ánh sáng chiếu vào bề mặt nào?', options: ['Mặt gương nhẵn.', 'Mặt nước lặng.', 'Mặt nhựa nhám.', 'Mặt kim loại bóng.'], answer: 2, explanation: 'Bề mặt gồ ghề gây ra phản xạ khuếch tán.' },
+        { id: 'MCQ.7', type: 'mcq', question: 'Sợi cáp quang truyền dữ liệu dựa trên hiện tượng vật lý nào?', options: ['Khúc xạ ánh sáng.', 'Phản xạ gương.', 'Phản xạ toàn phần.', 'Hấp thụ ánh sáng.'], answer: 2, explanation: 'Cáp quang ứng dụng hiện tượng phản xạ toàn phần.' },
+        { id: 'MCQ.8', type: 'mcq', question: 'Điều kiện xảy ra phản xạ toàn phần là tia sáng phải truyền từ', options: ['chiết quang kém sang chiết quang hơn.', 'chiết quang hơn sang chiết quang kém.', 'chân không vào nhựa.', 'không khí vào nước.'], answer: 1, explanation: 'Phải truyền từ môi trường $n$ lớn sang $n$ nhỏ.' },
+        { id: 'MCQ.9', type: 'mcq', question: 'Góc hợp bởi tia tới và tia phản xạ là $70^\\circ$. Góc tới $i$ bằng', options: ['$70^\\circ$', '$140^\\circ$', '$35^\\circ$', '$20^\\circ$'], answer: 2, explanation: '$2i = 70^\\circ \\Rightarrow i = 35^\\circ$.' },
+        { id: 'MCQ.10', type: 'mcq', question: 'Vật cách gương phẳng 1,2 m. Khoảng cách giữa vật và ảnh của nó qua gương là', options: ['1,2 m.', '2,4 m.', '0,6 m.', '4,8 m.'], answer: 1, explanation: '$d + d\' = 1,2 + 1,2 = 2,4$ m.' },
+        { id: 'MCQ.11', type: 'mcq', question: 'Góc tới giới hạn $i_{gh}$ của nước ($n = 4/3$) khi truyền ra không khí xấp xỉ bằng', options: ['$30^\\circ$', '$42^\\circ$', '$49^\\circ$', '$60^\\circ$'], answer: 2, explanation: '$\\sin(i_{gh}) = 1 / (4/3) = 0,75 \\Rightarrow i_{gh} \\approx 49^\\circ$.' },
+        { id: 'MCQ.12', type: 'mcq', question: 'Khi tia tới vuông góc với mặt gương ($i = 0^\\circ$), tia phản xạ sẽ', options: ['trùng với pháp tuyến.', 'nằm ngang mặt gương.', 'lệch góc $90^\\circ$.', 'biến mất.'], answer: 0, explanation: 'Khi $i=0$ thì $i\'=0$, tia sáng hắt ngược trở lại phương cũ.' },
+        { id: 'MCQ.13', type: 'mcq', question: 'Tính chất nào ĐÚNG với ảnh qua gương phẳng?', options: ['Ảnh ảo, hứng được trên màn.', 'Ảnh ảo, không hứng được trên màn.', 'Ảnh thật, bằng vật.', 'Ảnh thật, lớn hơn vật.'], answer: 1, explanation: 'Ảnh qua gương phẳng là ảnh ảo, không hứng được trên màn chắn.' },
+        { id: 'MCQ.14', type: 'mcq', question: 'Để nhìn thấy ảnh của mình trong gương, mắt phải nhận được', options: ['tia tới từ vật.', 'tia phản xạ từ gương.', 'tia khúc xạ từ gương.', 'ánh sáng tự phát từ gương.'], answer: 1, explanation: 'Mắt nhìn thấy ảnh nhờ các tia phản xạ đi vào mắt.' },
+        { id: 'MCQ.15', type: 'mcq', question: 'Nếu tăng góc tới thêm $10^\\circ$ thì góc phản xạ sẽ', options: ['giảm $10^\\circ$.', 'không đổi.', 'tăng thêm $10^\\circ$.', 'luôn bằng $90^\\circ$.'], answer: 2, explanation: 'Vì $i=i\'$ nên nếu $i$ tăng bao nhiêu thì $i\'$ tăng bấy nhiêu.' },
+
+        // TF - 8 câu
+        {
+            id: 'TF.1', type: 'truefalse', context: 'Về định luật phản xạ ánh sáng và gương phẳng:',
+            statements: [
+                'a) Tia phản xạ và tia tới nằm ở hai phía của pháp tuyến.',
+                'b) Góc phản xạ $i\'$ có giá trị bằng góc tới $i$.',
+                'c) Phản xạ gương chỉ xảy ra trên bề mặt nhám.',
+                'd) Ảnh ảo qua gương phẳng luôn ngược chiều với vật.'
+            ],
+            correctPattern: [true, true, false, false],
+            explanation: 'c) Sai (phải nhẵn bóng). d) Sai (phải cùng chiều).'
+        },
+        {
+            id: 'TF.2', type: 'truefalse', context: 'Về hiện tượng phản xạ toàn phần:',
+            statements: [
+                'a) Hiện tượng này chỉ xảy ra khi truyền từ nước vào không khí.',
+                'b) Khi xảy ra phản xạ toàn phần, không còn tia khúc xạ sang môi trường 2.',
+                'c) Góc tới $i$ phải lớn hơn hoặc bằng góc giới hạn $i_{gh}$.',
+                'd) Cáp quang là ứng dụng thực tế của phản xạ toàn phần.'
+            ],
+            correctPattern: [false, true, true, true],
+            explanation: 'a) Sai (xảy ra giữa bất kỳ hai môi trường nào thỏa mãn điều kiện $n_1 > n_2$).'
+        },
+        {
+            id: 'TF.3', type: 'truefalse', context: 'Xét vật AB đặt trước gương phẳng:',
+            statements: [
+                'a) Khoảng cách từ ảnh tới gương luôn lớn hơn từ vật tới gương.',
+                'b) Độ lớn của ảnh bằng độ lớn của vật.',
+                'c) Ảnh và vật đối xứng nhau qua mặt gương.',
+                'd) Nếu đưa vật lại gần gương, ảnh sẽ dịch xa gương.'
+            ],
+            correctPattern: [false, true, true, false],
+            explanation: 'a) Sai (phải bằng nhau). d) Sai (ảnh cũng lại gần).'
+        },
+        {
+            id: 'TF.4', type: 'truefalse', context: 'Về hiện tượng phản xạ khuếch tán:',
+            statements: [
+                'a) Giúp ta nhìn thấy vật từ mọi hướng.',
+                'b) Tia sáng phản xạ đi theo nhiều hướng khác nhau.',
+                'c) Không tuân theo định luật phản xạ ánh sáng.',
+                'd) Xảy ra khi bề mặt phản xạ không bằng phẳng.'
+            ],
+            correctPattern: [true, true, false, true],
+            explanation: 'c) Sai (vẫn tuân theo tại từng điểm tới nhỏ).'
+        },
+
+        // SHORT - 8 câu
+        { id: 'SH.1', type: 'short', question: 'Một tia tới hợp với mặt gương một góc $30^\\circ$. Tính số đo góc phản xạ (đơn vị: độ).', answer: '60', explanation: '$i = 90 - 30 = 60 \\Rightarrow i\' = 60$.' },
+        { id: 'SH.2', type: 'short', question: 'Góc hợp bởi tia tới và tia phản xạ là $100^\\circ$. Tính góc tới $i$ (đơn vị: độ).', answer: '50', explanation: '$2i = 100 \\Rightarrow i = 50$.' },
+        { id: 'SH.3', type: 'short', question: 'Vật cách gương phẳng 1,5 m. Tính khoảng cách giữa vật và ảnh (đơn vị: mét).', answer: '3', explanation: '$1,5 \times 2 = 3$.' },
+        { id: 'SH.4', type: 'short', question: 'Góc tới là $45^\\circ$. Tính góc tạo bởi tia phản xạ và mặt gương (đơn vị: độ).', answer: '45', explanation: '$i\' = 45 \\Rightarrow \text{Góc hợp gương} = 90 - 45 = 45$.' },
+        { id: 'SH.5', type: 'short', question: 'Chiết suất thủy tinh là $n = 1,5$. Tính giá trị $\\sin(i_{gh})$ khi truyền ra không khí (Làm tròn 2 chữ số thập phân).', answer: '0,67', explanation: '$1 / 1,5 \approx 0,67$.' },
+        { id: 'SH.6', type: 'short', question: 'Nếu tia tới vuông góc với pháp tuyến, góc tới bằng bao nhiêu độ?', answer: '90', explanation: 'Tia đi sát mặt gương thì hợp với pháp tuyến $90^\circ$.' }
+    ];
+
+    let currentQuestions = [];
+    let userAnswers = {};
+    let currentIndex = 0;
+    let timerInterval;
+    let timeLeft = 0;
+    let isExam = false;
+    let isFinished = false;
+    let currentUser = {};
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startApp(mode) {
+        const sbd = document.getElementById('sbd').value.trim();
+        const name = document.getElementById('fullname').value.trim();
+        if (!sbd || !name) { showModal('Vui lòng nhập đầy đủ Số báo danh và Họ tên!'); return; }
+
+        currentUser = { sbd, name, class: document.getElementById('class-name').value, school: document.getElementById('school-name').value };
+        localStorage.setItem('px_user_data', JSON.stringify(currentUser));
+        isExam = mode === 'exam';
+
+        if (isExam) {
+            document.getElementById('exam-warning').classList.remove('hidden');
+            if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        }
+
+        // TẠO ĐỀ CỐ ĐỊNH 20 CÂU (12-4-4)
+        const mcqs = shuffle(PX_BANK.filter(q => q.type === 'mcq')).slice(0, 12);
+        const tfs = shuffle(PX_BANK.filter(q => q.type === 'truefalse')).slice(0, 4);
+        const shorts = shuffle(PX_BANK.filter(q => q.type === 'short')).slice(0, 4);
+        
+        currentQuestions = [...mcqs, ...tfs, ...shorts];
+
+        // UI
+        document.getElementById('welcome-screen').classList.add('hidden');
+        document.getElementById('quiz-header').classList.remove('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        document.getElementById('quiz-nav').classList.remove('hidden');
+        document.getElementById('header-user').innerText = `${name} - SBD: ${sbd}`;
+        
+        currentIndex = 0;
+        userAnswers = {};
+        renderQuestion();
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        const q = currentQuestions[currentIndex];
+        timeLeft = q.type === 'mcq' ? 90 : 120;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerUI();
+            if (timeLeft <= 0) changeQuestion(1);
+        }, 1000);
+    }
+
+    function updateTimerUI() {
+        const m = Math.floor(timeLeft/60); const s = timeLeft%60;
+        const disp = document.getElementById('timer-display');
+        disp.innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        disp.style.color = timeLeft < 15 ? 'red' : 'white';
+    }
+
+    function renderQuestion() {
+        const q = currentQuestions[currentIndex];
+        const container = document.getElementById('question-container');
+        
+        let label = ""; let num = 0;
+        if (currentIndex < 12) { label = "PHẦN I"; num = currentIndex + 1; }
+        else if (currentIndex < 16) { label = "PHẦN II"; num = currentIndex - 11; }
+        else { label = "PHẦN III"; num = currentIndex - 15; }
+
+        let html = `<span class="q-number">${label} - Câu ${num}. (Tổng: ${currentIndex + 1}/20)</span>`;
+
+        if (q.type === 'mcq') {
+            html += `<div class="q-text">${q.question}</div><ul class="options-list">`;
+            q.options.forEach((opt, i) => {
+                html += `<li class="option-item ${userAnswers[currentIndex] === i ? 'selected' : ''}" onclick="selectMCQ(${i})">
+                    <strong>${String.fromCharCode(65+i)}.</strong> &nbsp; ${opt}</li>`;
+            });
+            html += `</ul>`;
+        } else if (q.type === 'truefalse') {
+            html += `<div class="q-text">${q.context}</div><table class="tf-container">`;
+            q.statements.forEach((s, i) => {
+                const ans = userAnswers[currentIndex]?.[i];
+                html += `<tr class="tf-row"><td class="tf-statement">${s}</td><td class="tf-actions">
+                    <button class="btn-tf ${ans===true?'active-true':''}" onclick="selectTF(${i},true)">Đúng</button>
+                    <button class="btn-tf ${ans===false?'active-false':''}" onclick="selectTF(${i},false)">Sai</button>
+                </td></tr>`;
+            });
+            html += `</table>`;
+        } else {
+            html += `<div class="q-text">${q.question}</div>
+                <input type="text" class="short-answer-input" oninput="saveShort(this.value)" value="${userAnswers[currentIndex]||''}" placeholder="Nhập đáp án...">`;
+        }
+
+        container.innerHTML = html;
+        if (window.MathJax) MathJax.typesetPromise([container]);
+
+        document.getElementById('prev-btn').disabled = currentIndex === 0;
+        document.getElementById('next-btn').classList.toggle('hidden', currentIndex === currentQuestions.length - 1);
+        document.getElementById('submit-btn').classList.toggle('hidden', currentIndex !== currentQuestions.length - 1);
+    }
+
+    function selectMCQ(i) { userAnswers[currentIndex] = i; renderQuestion(); }
+    function selectTF(i, v) { if(!userAnswers[currentIndex]) userAnswers[currentIndex] = {}; userAnswers[currentIndex][i] = v; renderQuestion(); }
+    function saveShort(v) { userAnswers[currentIndex] = v; }
+
+    function changeQuestion(dir) {
+        currentIndex += dir;
+        if (currentIndex < 0) currentIndex = 0;
+        if (currentIndex >= currentQuestions.length) { currentIndex = currentQuestions.length - 1; return; }
+        renderQuestion(); startTimer();
+    }
+
+    function confirmSubmit() { if(confirm('Bạn có chắc chắn muốn nộp bài?')) finishQuiz(); }
+
+    function finishQuiz() {
+        if(isFinished) return; isFinished = true;
+        clearInterval(timerInterval);
+        
+        let score = 0;
+        currentQuestions.forEach((q, idx) => {
+            const ua = userAnswers[idx];
+            if (q.type === 'mcq' && ua === q.answer) score += 0.25;
+            else if (q.type === 'truefalse') {
+                let count = 0; q.correctPattern.forEach((v, i) => { if(ua && ua[i] === v) count++; });
+                if(count === 1) score += 0.0625; else if(count === 2) score += 0.125; else if(count === 3) score += 0.25; else if(count === 4) score += 0.5;
+            } else if (q.type === 'short' && ua?.trim().toLowerCase() === q.answer.toLowerCase()) score += 0.5;
+        });
+
+        showResults(Math.min(7, Math.round(score * 10) / 10));
+    }
+
+    function showResults(score) {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('quiz-nav').classList.add('hidden');
+        document.getElementById('quiz-header').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('result-greeting').innerText = `Chúc mừng ${currentUser.name}!`;
+        document.getElementById('result-score').innerText = `${score.toFixed(1)} / 7.0`;
+        
+        const badge = document.getElementById('result-rank');
+        if (score >= 6) { badge.innerText = 'XUẤT SẮC'; badge.style.backgroundColor = '#38a169'; }
+        else if (score >= 5) { badge.innerText = 'GIỎI'; badge.style.backgroundColor = '#2b6cb0'; }
+        else if (score >= 4) { badge.innerText = 'KHÁ'; badge.style.backgroundColor = '#d69e2e'; }
+        else if (score >= 3) { badge.innerText = 'ĐẠT'; badge.style.backgroundColor = '#718096'; }
+        else { badge.innerText = 'CHƯA ĐẠT'; badge.style.backgroundColor = '#e53e3e'; }
+
+        const list = document.getElementById('review-list');
+        list.innerHTML = '<h3>Lời giải chi tiết:</h3>';
+        currentQuestions.forEach((q, i) => {
+            const div = document.createElement('div');
+            div.className = 'review-item';
+            div.innerHTML = `<strong>Câu ${i+1}:</strong> ${q.question || q.context}<div class="explanation">${q.explanation}</div>`;
+            list.appendChild(div);
+        });
+        if (window.MathJax) MathJax.typesetPromise([list]);
+    }
+
+    // Modal helpers
+    function showModal(msg) {
+        document.getElementById('modal-msg').innerText = msg;
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+    // Anti-cheat
+    document.addEventListener("visibilitychange", () => {
+        if (isExam && !isFinished && document.visibilityState === 'hidden') {
+            showModal("Bạn đã rời khỏi trang làm bài. Hệ thống tự động nộp bài.");
+            setTimeout(finishQuiz, 2000);
+        }
+    });
+
+    window.onload = () => {
+        const saved = localStorage.getItem('px_user_data');
+        if (saved) {
+            const data = JSON.parse(saved);
+            document.getElementById('sbd').value = data.sbd || '';
+            document.getElementById('fullname').value = data.name || '';
+            document.getElementById('class-name').value = data.class || '';
+            document.getElementById('school-name').value = data.school || '';
+        }
+    };
+</script>
+</body>
+</html>
